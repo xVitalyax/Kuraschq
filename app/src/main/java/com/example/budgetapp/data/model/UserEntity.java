@@ -1,5 +1,6 @@
 package com.example.budgetapp.data.model;
 
+import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -9,7 +10,11 @@ public class UserEntity {
     @PrimaryKey(autoGenerate = true)
     public long id;
 
-    public String name;
+    @NonNull
     public String email;
+
+    @NonNull
     public String password;
+
+    public String name;
 }

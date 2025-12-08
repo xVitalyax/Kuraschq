@@ -12,6 +12,8 @@ public class GoalEntity {
     @PrimaryKey(autoGenerate = true)
     public long id;
 
+    public long userId;
+
     @NonNull
     public String name = "";
 

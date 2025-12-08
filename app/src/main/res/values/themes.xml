@@ -1,9 +1,57 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Budgetapp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.BudgetApp" parent="@style/Theme.BudgetApp.Light" />
+    <style name="Theme.Budgetapp" parent="@style/Theme.BudgetApp.Light" />
+
+    <style name="Theme.BudgetApp.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorAccent</item>
+        <item name="colorPrimaryVariant">@color/colorAccentDark</item>
+        <item name="colorOnPrimary">#FF000000</item>
+
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:statusBarColor">@color/bg_light</item>
+        <item name="android:navigationBarColor">@color/bg_light</item>
+
+        <item name="colorSurface">@color/card_light</item>
+        <item name="colorOnSurface">@color/text_primary_light</item>
+        <item name="colorOnBackground">@color/text_primary_light</item>
+
+        <item name="bottomNavigationStyle">@style/Widget.Budget.BottomNav</item>
+        <item name="floatingActionButtonStyle">@style/Widget.Budget.Fab</item>
+
+        <item name="android:textColor">@color/text_primary_light</item>
     </style>
 
-    <style name="Theme.Budgetapp" parent="Base.Theme.Budgetapp" />
+    <style name="Theme.BudgetApp.Dark" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/colorAccent</item>
+        <item name="colorPrimaryVariant">@color/colorAccentDark</item>
+        <item name="colorOnPrimary">#FF000000</item>
+
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:statusBarColor">#050815</item>
+        <item name="android:navigationBarColor">@color/bg_dark</item>
+
+        <item name="colorSurface">@color/card_dark</item>
+        <item name="colorOnSurface">@color/text_primary_dark</item>
+        <item name="colorOnBackground">@color/text_primary_dark</item>
+
+        <item name="bottomNavigationStyle">@style/Widget.Budget.BottomNav</item>
+        <item name="floatingActionButtonStyle">@style/Widget.Budget.Fab</item>
+
+        <item name="android:textColor">@color/text_primary_dark</item>
+    </style>
+
+    <style name="Widget.Budget.BottomNav" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="itemIconTint">@color/bottom_nav_selector</item>
+        <item name="itemTextColor">@color/bottom_nav_selector</item>
+        <item name="android:background">?attr/colorSurface</item>
+        <item name="elevation">10dp</item>
+    </style>
+
+    <style name="Widget.Budget.Fab" parent="Widget.MaterialComponents.FloatingActionButton">
+        <item name="backgroundTint">@color/colorAccent</item>
+        <item name="rippleColor">@color/colorAccentDark</item>
+    </style>
+
 </resources>

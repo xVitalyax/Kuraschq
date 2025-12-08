@@ -20,7 +20,8 @@ import com.example.budgetapp.data.model.GoalEntity;
 import com.example.budgetapp.ui.calendar.CalendarActivity;
 import com.example.budgetapp.ui.export.ExportActivity;
 import com.example.budgetapp.ui.main.MainActivity;
-import com.example.budgetapp.ui.tips.TipsActivity;
+import com.example.budgetapp.ui.profile.ProfileActivity;
+import com.example.budgetapp.util.Prefs;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Calendar;
@@ -32,21 +33,25 @@ public class GoalsActivity extends AppCompatActivity {
 
     private GoalDao goalDao;
     private GoalsAdapter adapter;
+    private Prefs prefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Prefs.applyTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_goals);
 
-        goalDao = AppDatabase.getInstance(this).goalDao();
+        prefs = new Prefs(this);
+        AppDatabase db = AppDatabase.getInstance(this);
+        goalDao = db.goalDao();
 
         RecyclerView rvGoals = findViewById(R.id.rvGoals);
         Button btnAddGoal = findViewById(R.id.btnAddGoal);
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
 
         adapter = new GoalsAdapter(
-                goal -> showAddMoneyDialog(goal),      // обычный клик
-                goal -> showDeleteGoalDialog(goal)     // долгий клик
+                goal -> showAddMoneyDialog(goal),   // обычный клик
+                goal -> showDeleteGoalDialog(goal)  // долгий клик
         );
         rvGoals.setLayoutManager(new LinearLayoutManager(this));
         rvGoals.setAdapter(adapter);
@@ -71,8 +76,8 @@ public class GoalsActivity extends AppCompatActivity {
                 startActivity(new Intent(GoalsActivity.this, ExportActivity.class));
                 finish();
                 return true;
-            } else if (id == R.id.nav_tips) {
-                startActivity(new Intent(GoalsActivity.this, TipsActivity.class));
+            } else if (id == R.id.nav_profile) {
+                startActivity(new Intent(GoalsActivity.this, ProfileActivity.class));
                 finish();
                 return true;
             }
@@ -86,7 +91,8 @@ public class GoalsActivity extends AppCompatActivity {
 
     private void loadGoals() {
         Executors.newSingleThreadExecutor().execute(() -> {
-            List<GoalEntity> list = goalDao.getAll();
+            long userId = prefs.getCurrentUserId();
+            List<GoalEntity> list = goalDao.getAll(userId);
             runOnUiThread(() -> adapter.setItems(list));
         });
     }
@@ -100,8 +106,9 @@ public class GoalsActivity extends AppCompatActivity {
 
         final EditText etAmount = new EditText(this);
         etAmount.setHint("Сумма");
-        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER
-                | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etAmount.setInputType(
+                InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL
+        );
 
         final EditText etDeadline = new EditText(this);
         etDeadline.setHint("Дедлайн (выбери дату)");
@@ -153,6 +160,7 @@ public class GoalsActivity extends AppCompatActivity {
             Date deadline = cal.getTime();
 
             GoalEntity g = new GoalEntity();
+            g.userId = prefs.getCurrentUserId();
             g.name = name;
             g.targetAmount = target;
             g.savedAmount = 0;
@@ -174,8 +182,9 @@ public class GoalsActivity extends AppCompatActivity {
 
         final EditText etAmount = new EditText(this);
         etAmount.setHint("Сколько добавить");
-        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER
-                | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etAmount.setInputType(
+                InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL
+        );
 
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         android.widget.LinearLayout layout = new android.widget.LinearLayout(this);

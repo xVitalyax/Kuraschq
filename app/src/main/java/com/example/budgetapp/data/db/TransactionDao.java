@@ -16,9 +16,14 @@ public interface TransactionDao {
     @Insert
     long insert(TransactionEntity t);
 
+    @Query("SELECT * FROM transactions " +
+            "WHERE userId = :userId AND date BETWEEN :from AND :to " +
+            "ORDER BY date DESC")
+    List<TransactionEntity> getByPeriod(long userId, Date from, Date to);
+
     @Delete
     void delete(TransactionEntity t);
 
-    @Query("SELECT * FROM transactions WHERE date >= :from AND date < :to ORDER BY date DESC")
-    List<TransactionEntity> getByPeriod(Date from, Date to);
+    @Query("DELETE FROM transactions WHERE userId = :userId")
+    void deleteAllByUser(long userId);
 }

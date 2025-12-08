@@ -13,7 +13,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <!-- Сумма + тип -->
         <LinearLayout
             android:orientation="horizontal"
             android:layout_width="match_parent"
@@ -36,7 +35,6 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <!-- Категория -->
         <TextView
             android:id="@+id/tvCategory"
             android:text="Еда"
@@ -45,7 +43,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <!-- Заметка -->
         <TextView
             android:id="@+id/tvNote"
             android:text="Заметка"
@@ -55,7 +52,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <!-- Дата -->
         <TextView
             android:id="@+id/tvDate"
             android:text="01.01.2025 12:00"

@@ -15,7 +15,8 @@ import com.example.budgetapp.data.model.TransactionEntity;
 import com.example.budgetapp.ui.calendar.CalendarActivity;
 import com.example.budgetapp.ui.goals.GoalsActivity;
 import com.example.budgetapp.ui.main.MainActivity;
-import com.example.budgetapp.ui.tips.TipsActivity;
+import com.example.budgetapp.ui.profile.ProfileActivity;
+import com.example.budgetapp.util.Prefs;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.io.File;
@@ -24,15 +25,20 @@ import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 public class ExportActivity extends AppCompatActivity {
 
     private TransactionDao transactionDao;
     private TextView tvExportResult;
+    private TextView tvExportSummary;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 🌓 применяем тему (светлая/тёмная)
+        Prefs.applyTheme(this);
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_export);
 
@@ -40,10 +46,9 @@ public class ExportActivity extends AppCompatActivity {
 
         Button btnExportCsv = findViewById(R.id.btnExportCsv);
         tvExportResult = findViewById(R.id.tvExportResult);
-
-        btnExportCsv.setOnClickListener(v -> exportCurrentMonthCsv());
-
+        tvExportSummary = findViewById(R.id.tvExportSummary);
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
 
@@ -61,8 +66,8 @@ public class ExportActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_export) {
                 return true;
-            } else if (id == R.id.nav_tips) {
-                startActivity(new Intent(ExportActivity.this, TipsActivity.class));
+            } else if (id == R.id.nav_profile) {
+                startActivity(new Intent(ExportActivity.this, ProfileActivity.class));
                 finish();
                 return true;
             }
@@ -70,6 +75,8 @@ public class ExportActivity extends AppCompatActivity {
             return false;
         });
         bottomNav.setSelectedItemId(R.id.nav_export);
+
+        btnExportCsv.setOnClickListener(v -> exportCurrentMonthCsv());
     }
 
     private void exportCurrentMonthCsv() {
@@ -89,7 +96,21 @@ public class ExportActivity extends AppCompatActivity {
                 cal.add(Calendar.MONTH, 1);
                 Date to = cal.getTime();
 
-                List<TransactionEntity> list = transactionDao.getByPeriod(from, to);
+                long userId = new Prefs(this).getCurrentUserId();
+                List<TransactionEntity> list = transactionDao.getByPeriod(userId, from, to);
+
+
+                double income = 0;
+                double expense = 0;
+                for (TransactionEntity t : list) {
+                    if ("INCOME".equals(t.type)) {
+                        income += t.amount;
+                    } else if ("EXPENSE".equals(t.type)) {
+                        expense += t.amount;
+                    }
+                }
+                int count = list.size();
+                double net = income - expense;
 
                 StringBuilder sb = new StringBuilder();
                 sb.append("id,type,amount,category,date,note\n");
@@ -97,11 +118,16 @@ public class ExportActivity extends AppCompatActivity {
                     sb.append(t.id).append(",");
                     sb.append(t.type).append(",");
                     sb.append(t.amount).append(",");
-                    String cat = (t.category == null) ? "" : t.category;
-                    sb.append("\"").append(cat.replace("\"", "\"\"")).append("\",");
-                    sb.append(t.date != null ? t.date.getTime() : "").append(",");
+                    sb.append("\"")
+                            .append(t.category != null
+                                    ? t.category.replace("\"", "\"\"")
+                                    : "")
+                            .append("\",");
+                    sb.append(t.date != null ? t.date.getTime() : 0).append(",");
                     sb.append("\"");
-                    if (t.note != null) sb.append(t.note.replace("\"","\"\""));
+                    if (t.note != null) {
+                        sb.append(t.note.replace("\"", "\"\""));
+                    }
                     sb.append("\"");
                     sb.append("\n");
                 }
@@ -117,15 +143,24 @@ public class ExportActivity extends AppCompatActivity {
                 }
 
                 String path = file.getAbsolutePath();
+                final String summaryText = String.format(
+                        Locale.getDefault(),
+                        "Операций: %d\nДоход: %.2f\nРасход: %.2f\nЧистый итог: %.2f",
+                        count, income, expense, net
+                );
 
                 runOnUiThread(() -> {
                     tvExportResult.setText("CSV сохранён:\n" + path);
+                    tvExportSummary.setText(summaryText);
                     Toast.makeText(this, "Экспорт успешен ✅", Toast.LENGTH_SHORT).show();
                 });
+
             } catch (Exception e) {
                 e.printStackTrace();
                 runOnUiThread(() ->
-                        Toast.makeText(this, "Ошибка экспорта: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                        Toast.makeText(this,
+                                "Ошибка экспорта: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show());
             }
         });
     }

@@ -11,15 +11,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.budgetapp.R;
 import com.example.budgetapp.data.db.AppDatabase;
-import com.example.budgetapp.data.db.SettingsDao;
 import com.example.budgetapp.data.db.TransactionDao;
-import com.example.budgetapp.data.model.SettingsEntity;
 import com.example.budgetapp.data.model.TransactionEntity;
 import com.example.budgetapp.ui.export.ExportActivity;
 import com.example.budgetapp.ui.goals.GoalsActivity;
 import com.example.budgetapp.ui.main.MainActivity;
 import com.example.budgetapp.ui.main.TransactionsAdapter;
-import com.example.budgetapp.ui.tips.TipsActivity;
+import com.example.budgetapp.ui.profile.ProfileActivity;
+import com.example.budgetapp.util.Prefs;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Calendar;
@@ -30,20 +29,19 @@ import java.util.concurrent.Executors;
 public class CalendarActivity extends AppCompatActivity {
 
     private TransactionDao transactionDao;
-    private SettingsDao settingsDao;
-
+    private Prefs prefs;
     private TextView tvDaySummary;
-    private CalendarView calendarView;
     private TransactionsAdapter adapter;
+    private CalendarView calendarView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Prefs.applyTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_calendar);
 
-        AppDatabase db = AppDatabase.getInstance(this);
-        transactionDao = db.transactionDao();
-        settingsDao = db.settingsDao();
+        transactionDao = AppDatabase.getInstance(this).transactionDao();
+        prefs = new Prefs(this);
 
         tvDaySummary = findViewById(R.id.tvDaySummary);
         calendarView = findViewById(R.id.calendarView);
@@ -53,9 +51,8 @@ public class CalendarActivity extends AppCompatActivity {
         rvDayTransactions.setLayoutManager(new LinearLayoutManager(this));
         rvDayTransactions.setAdapter(adapter);
 
-        calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
-            loadDay(year, month, dayOfMonth);
-        });
+        calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) ->
+                loadDay(year, month, dayOfMonth));
 
         Calendar cal = Calendar.getInstance();
         loadDay(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
@@ -78,8 +75,8 @@ public class CalendarActivity extends AppCompatActivity {
                 startActivity(new Intent(CalendarActivity.this, ExportActivity.class));
                 finish();
                 return true;
-            } else if (id == R.id.nav_tips) {
-                startActivity(new Intent(CalendarActivity.this, TipsActivity.class));
+            } else if (id == R.id.nav_profile) {
+                startActivity(new Intent(CalendarActivity.this, ProfileActivity.class));
                 finish();
                 return true;
             }
@@ -104,7 +101,9 @@ public class CalendarActivity extends AppCompatActivity {
             cal.add(Calendar.DAY_OF_MONTH, 1);
             Date to = cal.getTime();
 
-            List<TransactionEntity> list = transactionDao.getByPeriod(from, to);
+            long userId = prefs.getCurrentUserId();
+            List<TransactionEntity> list = transactionDao.getByPeriod(userId, from, to);
+
 
             double expense = 0;
             for (TransactionEntity t : list) {
@@ -113,19 +112,11 @@ public class CalendarActivity extends AppCompatActivity {
                 }
             }
 
-            SettingsEntity s = settingsDao.getSettings();
-            if (s == null) {
-                s = new SettingsEntity();
-                s.id = 1;
-                s.monthlyBudget = 0;
-                s.currency = "₽";
-                settingsDao.save(s);
-            }
-            String currency = s.currency;
-            double finalExpense = expense;
+            double e = expense;
+            String currency = prefs.getCurrency();
 
             runOnUiThread(() -> {
-                tvDaySummary.setText("Сумма за день: " + finalExpense + " " + currency);
+                tvDaySummary.setText("Сумма за день: " + e + " " + currency);
                 adapter.setItems(list);
             });
         });

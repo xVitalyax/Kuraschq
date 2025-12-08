@@ -1,35 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?android:attr/windowBackground"
+    android:padding="16dp">
 
     <LinearLayout
-        android:orientation="vertical"
-        android:padding="16dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
+        <!-- Заголовок -->
         <TextView
-            android:id="@+id/tvSummary"
-            android:text="Статистика месяца"
-            android:textSize="18sp"
+            android:id="@+id/tvStatsTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Статистика за месяц"
+            android:textSize="20sp"
             android:textStyle="bold"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:textColor="?android:attr/textColorPrimary"
+            android:paddingBottom="16dp" />
 
+        <!-- Доход за месяц -->
         <TextView
-            android:id="@+id/tvDailyAvg"
-            android:text="Средний расход"
-            android:layout_marginTop="16dp"
+            android:id="@+id/tvTotalIncome"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:text="Доход за месяц: 0 ₽"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
 
+        <!-- Расход за месяц -->
         <TextView
-            android:id="@+id/tvPrediction"
-            android:text="Прогноз до конца месяца"
-            android:layout_marginTop="16dp"
+            android:id="@+id/tvTotalExpense"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:text="Расход за месяц: 0 ₽"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <!-- Средний расход в день -->
+        <TextView
+            android:id="@+id/tvAveragePerDay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Средний расход в день: 0 ₽"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <!-- Самый дорогой день -->
+        <TextView
+            android:id="@+id/tvMaxDay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Самый дорогой день: данных нет"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
 
     </LinearLayout>
+
 </ScrollView>

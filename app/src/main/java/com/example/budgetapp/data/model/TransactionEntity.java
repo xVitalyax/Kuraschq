@@ -12,16 +12,16 @@ public class TransactionEntity {
     @PrimaryKey(autoGenerate = true)
     public long id;
 
-    @NonNull
-    public String type;
+    public long userId;
 
     public double amount;
 
     @NonNull
+    public String type;
+
     public String category;
+    public String note;
 
     @NonNull
     public Date date;
-
-    public String note;
 }
